@@ -405,7 +405,7 @@ function start(){D=val('len');heat=0;spin=0;dmg=0;tight=0;dnf=0;tyre=0;tw=[0,0,0
  $('qp').style.display='none';$('ov').style.display='none';paused=false;$('po').style.display='none';run=true;last=performance.now();engine()}
 startFn=start;
 function finish(){run=false;const all=standings(),n=all.findIndex(x=>x.id===-1)+1;radio(dnf===1?'Out of time. Box, box.':n===1?'Chequered flag! You won, brilliant drive!':'Chequered flag. You finish P'+n+'.','end',1);
- const ord=k=>k+(['th','st','nd','rd'][(k%10>3||(k%100-k%10)===10)?0:k%10]);$('ttl').textContent=dnf===1?'Out of time':n===1?'You won!':'You finished '+ord(n)+' of '+(val('riv')+1);$('how').style.display='none';
+ const ord=k=>k+(['th','st','nd','rd'][(k%10>3||(k%100-k%10)===10)?0:k%10]);$('ttl').textContent=dnf===1?'Out of time':n===1?'You won!':'You finished '+ord(n)+' of '+((window.mpOnline?2:val('riv')+1));$('how').style.display='none';
  $('end').innerHTML='<div class="stats"><div><b>'+fmt(raceT)+'</b><span>Time</span></div><div><b>'+(total?Math.round(right/total*100):0)+'%</b><span>Accuracy ('+right+'/'+total+')</span></div><div><b>'+best+'</b><span>Best streak</span></div></div>';
  {const lt=raceT-lapStart;if(dnf!==1){bestLap=bestLap?Math.min(bestLap,lt):lt;laps.push(lt)}}$('end').innerHTML=report(n);
  try{const bk='mr3best'+S.len,pb=+localStorage.getItem(bk)||0;let note='';if(n===1&&dnf!==1){if(!pb||raceT<pb){localStorage.setItem(bk,raceT);note='New record for this race length'}else note='Best time: '+fmt(pb)}else if(pb)note='Best time: '+fmt(pb);if(note)$('end').insertAdjacentHTML('beforeend','<p style="margin:-8px 0 20px">'+note+'</p>')}catch(e){}
@@ -494,7 +494,7 @@ function restart(){$('lights').style.opacity=0;[...$('lights').children].forEach
 function standings(){const a=[{id:-1,k:dnf===1?1e9-d:raceT}];rv.forEach((r,i)=>{if(r.g.visible)a.push({id:i,k:r.fin?r.fin:1e9-r.d})});return a.sort((x,y)=>x.k-y.k)}
 const lapF=t=>t?Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0'):'–';
 function report(n){
- const acc=total?right/total:0,av=total?ansT/total:0,nr=val('riv')+1,fin=dnf!==1;
+ const acc=total?right/total:0,av=total?ansT/total:0,nr=(window.mpOnline?2:val('riv')+1),fin=dnf!==1;
  const ps=n===1?40:n===2?32:n===3?26:n<=5?18:10,sp=Math.max(0,1-av/12)*15,cl=Math.max(0,10-cols*2-dmg*10);
  let sc2=ps+acc*35+sp+cl;if(!fin)sc2=Math.min(sc2,45);
  const gr=sc2>=90?'S':sc2>=78?'A':sc2>=64?'B':sc2>=50?'C':'D';
@@ -509,7 +509,7 @@ function report(n){
   +(lp?'<div class="lps">'+lp+'</div>':'')
   +'<p class="xt">Top speed '+Math.round(topS)+' km/h · Best streak '+best+' · Pit stops '+pitN+' · DRS overtakes '+drsPass+' · Safety cars '+scN+'</p>'
   +'<p class="tip"><b>Tip</b>'+tip+'</p>'}
-function reportOld(n){const T=(v,l)=>'<div><b>'+v+'</b><span>'+l+'</span></div>';return '<div class="stats">'+T('P'+n+'/'+(val('riv')+1),'Position')+T(fmt(raceT),'Race time')+T((total?Math.round(right/total*100):0)+'%','Accuracy '+right+'/'+total)+T(total?(ansT/total).toFixed(1)+'s':'–','Avg answer')+T(lapF(bestLap),'Best lap')+T('+'+pen+'s','Penalties')+T(cols,'Collisions')+T(Math.round(dmg*200)+'%','Damage')+'</div><p style="margin:-8px 0 16px">DRS overtakes: '+drsPass+' · Safety cars: '+scN+'</p>'}
+function reportOld(n){const T=(v,l)=>'<div><b>'+v+'</b><span>'+l+'</span></div>';return '<div class="stats">'+T('P'+n+'/'+((window.mpOnline?2:val('riv')+1)),'Position')+T(fmt(raceT),'Race time')+T((total?Math.round(right/total*100):0)+'%','Accuracy '+right+'/'+total)+T(total?(ansT/total).toFixed(1)+'s':'–','Avg answer')+T(lapF(bestLap),'Best lap')+T('+'+pen+'s','Penalties')+T(cols,'Collisions')+T(Math.round(dmg*200)+'%','Damage')+'</div><p style="margin:-8px 0 16px">DRS overtakes: '+drsPass+' · Safety cars: '+scN+'</p>'}
 function ssn(){try{return JSON.parse(localStorage.getItem('mr3season'))||{r:0,p:{}}}catch(e){return{r:0,p:{}}}}
 function sSave(s){try{localStorage.setItem('mr3season',JSON.stringify(s))}catch(e){}}
 function career(){try{return+localStorage.getItem('mr3career')||0}catch(e){return 0}}
@@ -607,25 +607,41 @@ function loop(now){requestAnimationFrame(loop);const dt=paused?0:Math.min(.05,(n
  if(dots.length){const pct=x=>Math.max(0,Math.min(100,x/D*100))+'%';dots[0].style.left=pct(d);rv.forEach((r,i)=>{if(dots[i+1])dots[i+1].style.left=pct(r.d)});$('pos').textContent=rank+'/'+dots.length}
  ren.render(scene,cam)}
 requestAnimationFrame(loop);
-</script><div id="mp" class="ov" style="display:none;z-index:50"><div class="card">
-<h2>Online 1v1</h2><p id="mps"></p>
-<p><button id="mph" class="pri">Create room</button></p>
-<p><input id="mpc" maxlength="5" placeholder="CODE" autocomplete="off" style="font:700 20px monospace;width:120px;padding:10px;text-transform:uppercase"> <button id="mpj">Join</button></p>
-<p><button id="mpgo" class="pri" style="display:none">Start online race</button> <button id="mpx">Leave</button></p></div></div>
+</script><style>
+.st .row #mpb{flex:1 1 0;white-space:nowrap;padding-left:8px;padding-right:8px}
+#mp{z-index:50}#mp h1{font-size:44px}#mp #mps{min-height:3.1em;margin-bottom:16px;-webkit-user-select:text;user-select:text}
+#mp button{display:block;width:100%;margin:0}
+#mp .join{display:flex;margin:14px 0}
+#mp .join input{flex:1;min-width:0;margin-right:8px;padding:10px 12px;text-align:center;text-transform:uppercase;letter-spacing:.3em;font:700 20px monospace;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.25);border-radius:10px;-webkit-user-select:text;user-select:text}
+#mp .join button{width:auto}#mp #mpgo{margin-bottom:10px}
+</style>
+<div id="mp" class="ov" style="display:none"><div class="card" role="dialog" aria-label="Online 1v1">
+<h1>Online 1v1</h1><div class="flag"></div><p id="mps"></p>
+<button id="mph" class="pri">Create room</button>
+<div class="join"><input id="mpc" maxlength="5" placeholder="CODE" aria-label="Room code" autocomplete="off"><button id="mpj">Join room</button></div>
+<button id="mpgo" class="pri" style="display:none">Start online race</button>
+<button id="mpx">Back</button></div></div>
 <div id="mpbar" style="display:none;position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:40;background:rgba(10,16,32,.9);border-radius:10px;padding:6px 14px;white-space:nowrap"><span id="mpt"></span> <button id="mpr" style="display:none;padding:4px 10px">Rematch</button> <button id="mpq" style="padding:4px 10px">Leave</button></div>
 <script>
 (function(){
 var peer=null,conn=null,host=false,on=false,go=false,old=null,lag=80,fr=null,f=null,timer=0,anim=0,label="",mine=null,theirs=null,shown=0;
 var ids={},el=function(i){return ids[i]||(ids[i]=document.getElementById(i))},text=function(t){if(t!==label)el("mpt").textContent=label=t},say=function(t){el("mps").textContent=t},send=function(o){conn&&conn.open&&conn.send(o)};
-var _start=start,_finish=finish,_pause=setPause,live=false;
+var _start=start,_finish=finish,_pause=setPause,_standings=standings,_radio=radio,live=false;
 start=function(){if(!on||go)return _start.apply(this,arguments)};
 setPause=function(v){if(!on)return _pause(v);if(run){v=v&&el("po").style.display!=="flex";el("po").style.display=v?"flex":"none";v&&fillPause();paused=false}};
 finish=function(){_finish();if(on){mine={time:raceT,dnf:dnf===1,d:d};send({t:"fin",r:mine});result()}};
 
-function result(){var t="Waiting for your friend to finish…";
- if(mine&&theirs){var win=mine.dnf!==theirs.dnf?theirs.dnf:mine.dnf?mine.d>theirs.d:mine.time<theirs.time;
-  t=(win?"You win! ":"Your friend wins. ")+"You: "+(mine.dnf?"DNF":mine.time.toFixed(1)+"s")+" · Friend: "+(theirs.dnf?"DNF":theirs.time.toFixed(1)+"s");el("mpr").style.display=host?"inline-block":"none"}
- text(t)}
+function beat(a,b){return a.dnf!==b.dnf?b.dnf:a.dnf?a.d>b.d:a.time<=b.time}
+function me(){return mine||{time:raceT,dnf:dnf===1,d:d}}
+/* in an online race the only opponent is your friend */
+standings=function(){if(!on)return _standings();var l=[{id:-1}],them={id:0};theirs&&!beat(me(),theirs)?l.unshift(them):l.push(them);return l};
+radio=function(t,k,c){return _radio(on&&k==="end"?"Chequered flag!":t,k,c)};
+function result(){var known=!!theirs,win=known&&beat(mine,theirs),pos=known?(win?1:2):0;
+ el("ttl").textContent=known?(win?"You won!":"You lost"):"Waiting for your friend…";
+ var h=el("end").querySelector(".rh b");if(h&&!mine.dnf)h.textContent=pos?"P"+pos+" of 2":"Finished";
+ Array.prototype.forEach.call(el("end").querySelectorAll(".stats div"),function(v){var sp=v.querySelector("span");if(sp&&sp.textContent==="Position")v.querySelector("b").textContent=pos?"P"+pos+"/2":"–"});
+ if(known){text((win?"You won! ":"Your friend won. ")+"You: "+(mine.dnf?"DNF":mine.time.toFixed(1)+"s")+" · Friend: "+(theirs.dnf?"DNF":theirs.time.toFixed(1)+"s"));el("mpr").style.display=host?"inline-block":"none"}
+ else text("Waiting for your friend to finish…")}
 function race(cfg){S.mode=0;S.len=cfg.len;S.lvl=cfg.lvl;go=true;_start();go=false;live=true;
  rv.forEach(function(c){c.g.visible=false});scPts=[];scN=3;buildProg();
  mine=theirs=f=null;shown=-4;fr=fr||mkCar(2792767);fr.g.visible=true;
@@ -641,9 +657,9 @@ function got(m){
 function wire(c){conn=c;c.on("open",function(){say(host?"Friend connected. Choose length and level in Settings before creating a room, then start.":"Connected. Waiting for the host to start.");el("mpgo").style.display=host?"inline-block":"none";host&&send({t:"ping",at:performance.now()})});
  c.on("data",got);c.on("close",function(){if(conn===c){leave();el("mp").style.display="flex";say("Your friend left the room.")}})}
 function init(id){if(typeof Peer==="undefined"){say("Couldn’t load PeerJS. Check your internet and reload.");return false}
- leave();on=true;old={mode:S.mode,len:S.len,lvl:S.lvl};el("go").style.display="none";
+ leave();on=true;window.mpOnline=true;old={mode:S.mode,len:S.len,lvl:S.lvl};el("go").style.display="none";
  peer=id?new Peer(id):new Peer();peer.on("error",function(e){var m=e.type==="peer-unavailable"?"No room with that code.":"Connection problem ("+e.type+"). Try again.";leave();say(m)});return true}
-function leave(){var p=peer,was=on;live=false;stop();peer=conn=null;on=false;p&&p.destroy();
+function leave(){var p=peer,was=on;live=false;stop();peer=conn=null;on=false;window.mpOnline=false;p&&p.destroy();
  if(was&&old){S.mode=old.mode;S.len=old.len;S.lvl=old.lvl;save()}
  if(fr)fr.g.visible=false;el("mpbar").style.display=el("mpgo").style.display="none";el("go").style.display=el("rt2").style.display="";say("Create a room, or type your friend’s code.")}
 el("mph").onclick=function(){need(create)};function create(){var code=Math.random().toString(36).slice(2,7).toUpperCase();if(!init("mathracer3d-"+code))return;host=true;say("Connecting…");
@@ -651,6 +667,7 @@ el("mph").onclick=function(){need(create)};function create(){var code=Math.rando
 el("mpj").onclick=function(){need(join)};function join(){var code=el("mpc").value.trim().toUpperCase();if(code.length!==5){say("Enter the 5-character code.");return}if(!init())return;host=false;say("Joining…");peer.on("open",function(){wire(peer.connect("mathracer3d-"+code,{reliable:true}))})}
 el("mpb").onclick=function(){el("mp").style.display="flex";say("Create a room, or type your friend’s code.")};
 el("mpgo").onclick=el("mpr").onclick=hostRace;
+el("mpc").addEventListener("keydown",function(e){e.key==="Enter"&&el("mpj").click()});
 el("mpx").onclick=function(){leave();el("mp").style.display="none"};
 el("mpq").onclick=function(){quitToMenu();leave()};
 startFn=start;
